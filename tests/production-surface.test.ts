@@ -79,9 +79,11 @@ describe("superficie publicada", () => {
     const api = await read("src/app/api/route.ts");
     const app = await read("src/app/neural-arcade/NeuralArcade.tsx");
     const worker = await read("public/sw.js");
+    const version = await read("src/lib/version.ts");
     expect(api).toContain("APP_VERSION");
     expect(app).toContain("APP_VERSION");
     expect(worker).toContain(`neural-arcade-v${pkg.version}`);
+    expect(version).toContain(`APP_VERSION = "${pkg.version}"`);
   });
 
   test("fija la versión mayor de Node usada en producción", async () => {
@@ -99,6 +101,12 @@ describe("superficie publicada", () => {
     expect(config).toContain("agentRules: false");
     expect(config).toContain('process.env.NODE_ENV === "development"');
     expect(config).toContain("'unsafe-eval'");
+  });
+
+  test("fuerza HTTPS en producción con HSTS", async () => {
+    const config = await read("next.config.ts");
+    expect(config).toContain("Strict-Transport-Security");
+    expect(config).toContain('process.env.NODE_ENV === "production"');
   });
 
   test("evita el conflicto entre standalone y el adaptador de Vercel", async () => {
